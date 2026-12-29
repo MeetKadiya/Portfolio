@@ -5,6 +5,7 @@ import Hero from './components/sections/Hero';
 import About from './components/sections/About';
 import Skills from './components/sections/Skills';
 import Projects from './components/sections/Projects';
+import Games from './components/sections/Games';
 import GitHubSection from './components/sections/GitHubSection';
 import Experience from './components/sections/Experience';
 import Contact from './components/sections/Contact';
@@ -19,6 +20,7 @@ export default function App() {
         <About />
         <Skills />
         <Projects />
+        <Games />
         <GitHubSection />
         <Experience />
         <Contact />

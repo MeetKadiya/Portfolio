@@ -203,6 +203,59 @@ export const projects = [
   },
 ];
 
+export const games = [
+  {
+    id: 'the-last-human',
+    title: 'THE LAST HUMAN',
+    tagline: 'Survive the night. Outsmart the machines. Humanity depends on you.',
+    description:
+      'A post-apocalyptic HTML5 2D survival-strategy game built with Phaser 3, procedural Canvas 2D art, and Web Audio API generative soundscapes. Scavenge a ruined 2400×1800 city by day, craft weapons and grid-based shelter defenses, and defend your core at night against evolving NEXUS robot waves and multi-pattern bosses.',
+    genre: '2D Survival Strategy',
+    year: '2026',
+    playUrl: '/games/the-last-human/index.html?nosdk',
+    fastPlayUrl: '/games/the-last-human/index.html?nosdk&fast=1',
+    coverUrl: '/games/the-last-human/media/cover.png',
+    previewVideoUrl: '/games/the-last-human/media/preview.mp4',
+    stack: ['HTML5', 'Phaser 3', 'Canvas 2D', 'Web Audio API', 'JavaScript', 'LocalStorage'],
+    modes: ['Story Mode (30 Nights)', 'Endless Nightmare', '5 Challenge Scenarios'],
+    controls: [
+      { key: 'WASD / Arrows', action: 'Move' },
+      { key: 'SHIFT', action: 'Sprint' },
+      { key: 'Click / SPACE', action: 'Attack / Fire' },
+      { key: 'E', action: 'Search / Workbench' },
+      { key: 'R', action: 'Reload / Rotate' },
+      { key: 'B / I', action: 'Build / Inventory' },
+      { key: '1 – 6', action: 'Switch Weapons' },
+      { key: 'ESC', action: 'Pause Menu' },
+    ],
+    featured: true,
+  },
+  {
+    id: 'shadow-clone-master',
+    title: 'Shadow Clone Master',
+    tagline: 'Record your blade combo. Summon shadow clones. Conquer the abyss.',
+    description:
+      'A real-time 3D dark-fantasy action RPG built with Three.js and WebGL. Record your own movement and sword combos, summon glowing shadow clones that replay and coordinate with your strikes, choose from 5 combat specializations, master 16 upgradeable weapons, and battle 8 dungeon enemy types plus 6 boss encounters across progressive waves.',
+    genre: '3D Action RPG',
+    year: '2026',
+    playUrl: '/games/shadow-clone-master/index.html',
+    coverUrl: '/games/shadow-clone-master/media/cover.png',
+    stack: ['HTML5', 'Three.js', 'WebGL', 'JavaScript', 'Vite', '3D Action'],
+    modes: ['5 Combat Specializations', '3 Difficulty Modifiers', '6 Boss Encounters'],
+    controls: [
+      { key: 'WASD / Arrows', action: 'Move' },
+      { key: 'Mouse / LMB / J', action: 'Aim & Basic Combo' },
+      { key: 'RMB / SPACE', action: 'Heavy / Air Strike' },
+      { key: 'SHIFT', action: 'Shadow Dash' },
+      { key: 'Q', action: 'Record / Summon Clone' },
+      { key: 'C / E', action: 'Clone Order / Ability' },
+      { key: 'T / R', action: 'Transform / Ultimate' },
+      { key: 'P / ESC', action: 'Pause / Resume' },
+    ],
+    featured: true,
+  },
+];
+
 export const experience = [
   {
     role: 'Android Development Intern',

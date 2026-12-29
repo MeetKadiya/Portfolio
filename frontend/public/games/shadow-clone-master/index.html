@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Shadow Clone Master</title>
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js" async></script>
+  <script type="module" crossorigin src="./assets/index-DLHKn_xD.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BXfxTL0k.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CYr3VqrN.css">
+</head>
+<body>
+    <div id="app">
+        <div id="game-shell">
+            <div id="game-container"></div>
+            <div id="damage-vignette" aria-hidden="true"></div>
+
+            <!-- Branded Loading Screen -->
+            <div id="loading-screen" class="loading-screen" aria-live="polite">
+                <div class="loading-card">
+                    <div class="loading-emblem">
+                        <span class="emblem-ring"></span>
+                        <span class="emblem-core"></span>
+                    </div>
+                    <h1 class="loading-title">SHADOW CLONE MASTER</h1>
+                    <div class="loading-bar-track">
+                        <div id="loading-fill" class="loading-bar-fill"></div>
+                    </div>
+                    <p id="loading-status" class="loading-status">Initializing dungeon realm...</p>
+                </div>
+            </div>
+
+            <div id="ui-overlay" aria-live="polite">
+                <div id="top-bar">
+                    <div class="brand">
+                        <span class="brand-dot"></span>
+                        <span class="brand-title">SHADOW CLONE MASTER</span>
+                        <span id="top-rank-pill" class="shards-pill rank-pill">LV 1</span>
+                        <span id="top-shards-pill" class="shards-pill wallet-pill" title="Shadow Coins">
+                            <span class="pill-ico" data-ico="coin"></span>
+                            <span class="pill-prefix">Coins:</span>
+                            <span id="top-coins-num">40</span>
+                        </span>
+                        <span id="top-frag-pill" class="shards-pill wallet-pill frag-pill" title="Shadow Shards">
+                            <span class="pill-ico" data-ico="shard"></span>
+                            <span class="pill-prefix">Shards:</span>
+                            <span id="top-frag-num">0</span>
+                        </span>
+                        <span id="top-crys-pill" class="shards-pill wallet-pill crys-pill" title="Void Crystals">
+                            <span class="pill-ico" data-ico="crystal"></span>
+                            <span class="pill-prefix">Crys:</span>
+                            <span id="top-crys-num">0</span>
+                        </span>
+                    </div>
+                    <div class="top-actions">
+                        <button id="btn-pause" class="hud-btn top-pause-btn hidden" type="button" aria-label="Pause Game">
+                            <span class="btn-ico" data-ico="pause"></span>
+                            <span class="btn-lbl-text">Pause</span>
+                        </button>
+                        <button id="btn-quality" class="hud-btn desktop-only-top" type="button">Quality: Auto</button>
+                        <button id="btn-touch-toggle" class="hud-btn desktop-only-top" type="button">Touch: Auto</button>
+                        <button id="btn-mute" class="hud-btn desktop-only-top" type="button">Sound: On</button>
+                        <button id="btn-help" class="hud-btn top-settings-btn" type="button" aria-label="Settings">
+                            <span class="btn-ico" data-ico="settings"></span>
+                            <span class="btn-lbl-desktop">Settings</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gameplay HUD (Clean Desktop & Mobile-First Hierarchy) -->
+                <div id="gameplay-hud" class="hidden">
+                    <div class="hud-row">
+                        <div class="hud-card status-card">
+                            <div class="player-frame-row">
+                                <div class="portrait-wrap">
+                                    <div id="hud-hero-badge" class="hud-hero-badge" aria-hidden="true"></div>
+                                    <span id="hud-player-lv" class="portrait-lv">LV 1</span>
+                                </div>
+                                <div class="player-bars-col">
+                                    <div class="bar-line hp-line">
+                                        <span class="label hp-label">HP</span>
+                                        <div class="bar-track">
+                                            <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+                                        </div>
+                                        <span id="hud-hp-text" class="bar-val">100/100</span>
+                                    </div>
+                                    <div class="bar-line compact en-line">
+                                        <span class="label en-label">EN</span>
+                                        <div class="bar-track thin-inline">
+                                            <div id="hud-energy-fill" class="bar-fill energy-fill"></div>
+                                        </div>
+                                        <span id="hud-energy-text" class="bar-val small-val">100/100</span>
+                                    </div>
+                                    <div class="bar-line compact ult-line">
+                                        <span class="label ult-label">ULT</span>
+                                        <div class="bar-track thin-inline">
+                                            <div id="hud-ult-fill" class="bar-fill ult-fill"></div>
+                                        </div>
+                                        <span id="hud-ult-text" class="bar-val small-val">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hud-card center-card">
+                            <div id="hud-wave" class="wave-title">WAVE 1</div>
+                            <div id="hud-enemies" class="wave-sub">0 Enemies</div>
+                            <div id="hud-modifier" class="mod-sub desktop-only-hud">Standard Crypt</div>
+                            <div class="stage-row desktop-only-hud">
+                                <span id="hud-stage" class="stage-pill">Beginner</span>
+                                <span id="hud-milestone" class="milestone-pill">Next: W5</span>
+                            </div>
+                        </div>
+
+                        <div class="hud-card score-card desktop-only-hud">
+                            <div class="score-top-row">
+                                <span id="hud-coin-icon" class="hud-coin-icon" aria-hidden="true"></span>
+                                <span id="hud-run-shards" class="hud-coins-val">40 Coins</span>
+                            </div>
+                            <div id="hud-score" class="score-title">SCORE: 0</div>
+                        </div>
+                    </div>
+
+                    <div id="boss-hud" class="boss-hud hidden">
+                        <div class="boss-header">
+                            <span id="boss-name">THE ABYSS GUARDIAN</span>
+                            <span id="boss-hp-text">520/520</span>
+                        </div>
+                        <div class="boss-bar-track">
+                            <div id="boss-hp-fill" class="boss-bar-fill"></div>
+                            <span class="boss-phase-tick" title="Enrage Threshold"></span>
+                        </div>
+                    </div>
+
+                    <div id="combo-box" class="combo-box hidden">
+                        <div class="combo-top">
+                            <span id="hud-combo-count" class="combo-count">0 HIT COMBO!</span>
+                            <span id="hud-combo-mult" class="combo-mult">x1.0</span>
+                        </div>
+                        <div id="hud-combo-rank" class="combo-rank">SHADOW FRENZY!</div>
+                        <div class="combo-track">
+                            <div id="hud-combo-bar" class="combo-bar"></div>
+                        </div>
+                    </div>
+
+                    <div id="goal-banner" class="goal-banner hidden" aria-live="polite">
+                        <span id="goal-banner-step" class="goal-step-pill">STEP 1/3</span>
+                        <span id="goal-banner-text" class="goal-banner-text">Move (WASD) &amp; Click Enemies to Strike!</span>
+                        <button id="btn-skip-onboard" class="goal-skip-btn" type="button">Skip</button>
+                    </div>
+
+                    <div id="hud-banner" class="banner hidden"></div>
+                    <div id="rank-banner" class="rank-banner hidden"></div>
+                    <div id="toast-stack" class="toast-stack"></div>
+
+                    <div id="action-bar" class="action-bar circular-bar">
+                        <button id="hud-attack-circle" class="circle-skill atk-circle is-ready" type="button" title="Basic Attack (Left Click)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-attack-icon" class="circle-icon"></span>
+                            <span class="circle-key">LMB</span>
+                            <span class="circle-label">Attack</span>
+                        </button>
+                        <button id="hud-dash-circle" class="circle-skill dash-circle is-ready" type="button" title="Dodge Dash (Shift)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-dash-icon" class="circle-icon"></span>
+                            <span class="circle-key">SHIFT</span>
+                            <span id="hud-dash-label" class="circle-label">Dodge</span>
+                        </button>
+                        <button id="hud-clone-circle" class="circle-skill clone-circle is-ready" type="button" title="Record &amp; Summon Shadow Clone (Q)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-clone-icon" class="circle-icon"></span>
+                            <span id="hud-clone-count" class="circle-badge">0/2</span>
+                            <span class="circle-key">Q</span>
+                            <span id="hud-clone-label" class="circle-label">Clone</span>
+                        </button>
+                        <button id="ab-slot-0" class="circle-skill slot-circle active-slot" type="button" title="Shadow Blink (1 / E)">
+                            <span class="circle-ring"></span>
+                            <span id="ab-slot-0-icon" class="circle-icon"></span>
+                            <span class="circle-key">1</span>
+                            <span id="ab-slot-0-name" class="circle-label">Blink</span>
+                        </button>
+                        <button id="ab-slot-1" class="circle-skill slot-circle" type="button" title="Ability 2">
+                            <span class="circle-ring"></span>
+                            <span id="ab-slot-1-icon" class="circle-icon"></span>
+                            <span class="circle-key">2</span>
+                            <span id="ab-slot-1-name" class="circle-label">Void</span>
+                        </button>
+                        <button id="ab-slot-2" class="circle-skill slot-circle" type="button" title="Ability 3">
+                            <span class="circle-ring"></span>
+                            <span id="ab-slot-2-icon" class="circle-icon"></span>
+                            <span class="circle-key">3</span>
+                            <span id="ab-slot-2-name" class="circle-label">Nova</span>
+                        </button>
+                        <button id="hud-ab-chip" class="circle-skill cast-circle is-ready" type="button" title="Cast Selected Power (E)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-ab-icon" class="circle-icon"></span>
+                            <span class="circle-key">E</span>
+                            <span id="hud-ab-status" class="circle-label">Cast</span>
+                        </button>
+                        <button id="hud-tr-chip" class="circle-skill tr-circle is-ready" type="button" title="Transform (T)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-tr-icon" class="circle-icon"></span>
+                            <span class="circle-key">T</span>
+                            <span id="hud-tr-status" class="circle-label">Form</span>
+                        </button>
+                        <button id="hud-ult-chip" class="circle-skill ult-circle" type="button" title="Unleash Ultimate (R)">
+                            <span class="circle-ring"></span>
+                            <span id="hud-ult-icon" class="circle-icon"></span>
+                            <span class="circle-key">R</span>
+                            <span id="hud-ult-status" class="circle-label">0%</span>
+                        </button>
+                        <button id="hud-clone-cmd-chip" class="cmd-pill-btn" type="button" title="Clone Command (C)">
+                            <span class="cmd-key">[C]</span>
+                            <span id="hud-clone-cmd-name">Clones: Together</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Touch Controls (Android / Tablet / Touch Devices) -->
+                <div id="touch-controls" class="hidden" aria-label="Touch Controls">
+                    <div id="touch-move-zone" class="touch-stick left-stick">
+                        <div class="stick-crosshair" aria-hidden="true"></div>
+                        <div id="touch-move-thumb" class="stick-thumb"></div>
+                    </div>
+                    <div class="touch-right-cluster">
+                        <button id="touch-attack-btn" class="touch-action touch-atk-btn is-ready" type="button" aria-label="Primary Attack">
+                            <span class="touch-cd-ring"></span>
+                            <span class="touch-ico" data-ico="blade"></span>
+                            <span class="touch-lbl">ATTACK</span>
+                        </button>
+                        <button id="touch-heavy-btn" class="touch-action heavy-btn is-ready" type="button" aria-label="Heavy Attack">
+                            <span class="touch-cd-ring"></span>
+                            <span class="touch-ico" data-ico="hammer"></span>
+                            <span class="touch-lbl">HEAVY</span>
+                        </button>
+                        <button id="touch-dash-btn" class="touch-action dash-btn is-ready" type="button" aria-label="Dash">
+                            <span class="touch-cd-ring"></span>
+                            <span class="touch-ico" data-ico="storm"></span>
+                            <span class="touch-lbl">DASH</span>
+                        </button>
+                        <button id="touch-clone-btn" class="touch-action clone-btn is-ready" type="button" aria-label="Shadow Clone">
+                            <span class="touch-cd-ring"></span>
+                            <span id="touch-clone-badge" class="touch-count-badge">0/2</span>
+                            <span class="touch-ico" data-ico="twins"></span>
+                            <span class="touch-lbl">CLONE</span>
+                        </button>
+                        <button id="touch-ability-btn" class="touch-action ab-btn is-ready" type="button" aria-label="Special Ability">
+                            <span class="touch-cd-ring"></span>
+                            <span id="touch-ab-badge" class="touch-sub-badge">RDY</span>
+                            <span class="touch-ico" data-ico="blast"></span>
+                            <span class="touch-lbl">SKILL</span>
+                        </button>
+                        <button id="touch-ult-btn" class="touch-action ult-btn" type="button" aria-label="Ultimate Ability">
+                            <span class="touch-cd-ring"></span>
+                            <span id="touch-ult-badge" class="touch-sub-badge">0%</span>
+                            <span class="touch-ico" data-ico="ult"></span>
+                            <span class="touch-lbl">ULT</span>
+                        </button>
+                        <button id="touch-jump-btn" class="touch-action jump-btn is-ready" type="button" aria-label="Air Strike">
+                            <span class="touch-cd-ring"></span>
+                            <span class="touch-ico" data-ico="stride"></span>
+                            <span class="touch-lbl">AIR</span>
+                        </button>
+                        <button id="touch-transform-btn" class="touch-action tr-btn is-ready" type="button" aria-label="Transformation">
+                            <span class="touch-cd-ring"></span>
+                            <span class="touch-ico" data-ico="transform"></span>
+                            <span class="touch-lbl">FORM</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Landscape Orientation Suggestion Overlay (kept optional & non-blocking) -->
+                <div id="rotate-overlay" class="rotate-overlay hidden" role="status" aria-live="polite">
+                    <div class="rotate-card friendly-panel">
+                        <div id="rotate-icon-slot" class="rotate-icon-slot"></div>
+                        <h3>Rotate Device to Landscape</h3>
+                        <p>Landscape gives wider view, or tap below to play in Portrait.</p>
+                        <button id="btn-dismiss-rotate" class="secondary-btn" type="button">Play in Portrait</button>
+                    </div>
+                </div>
+
+                <!-- Main Menu Screen -->
+                <div id="menu-screen" class="screen-overlay hidden">
+                    <div class="menu-card rpg-panel">
+                        <div class="menu-hero-strip">
+                            <div id="menu-hero-emblem" class="menu-hero-emblem" aria-hidden="true"></div>
+                            <div class="menu-hero-copy">
+                                <div class="menu-badge">SHADOW ACTION RPG</div>
+                                <h1>SHADOW CLONE MASTER</h1>
+                                <p class="menu-subtitle">Command your echoes. Conquer the abyss.</p>
+                            </div>
+                        </div>
+                        <div class="menu-xp-wrap">
+                            <span id="menu-xp-label" class="menu-xp-label">Shadow Rank Lv 1 (0/100 XP) • Day 1 Streak</span>
+                            <div class="xp-bar-track"><div id="menu-xp-fill" class="xp-bar-fill"></div></div>
+                        </div>
+                        <div id="menu-best-stats" class="menu-best desktop-only-best">Best Wave: 1 | Best Score: 0</div>
+                        <div class="menu-build-row">
+                            <button id="btn-menu-build" class="build-mode-pill" type="button" title="Choose Playstyle Specialization &amp; Expedition Difficulty">
+                                <span class="build-pill-dot"></span>
+                                <span id="menu-build-text">Shadow Commander &bull; Standard Expedition</span>
+                                <span class="build-pill-act">Setup</span>
+                            </button>
+                        </div>
+                        <div class="menu-primary-row">
+                            <button id="btn-start-game" class="primary-btn enter-dungeon-btn" type="button">
+                                <span class="btn-ico" data-ico="play"></span>
+                                <span>ENTER DUNGEON</span>
+                            </button>
+                        </div>
+
+                        <!-- Desktop Navigation Row -->
+                        <div class="menu-nav-row desktop-only-nav">
+                            <button id="btn-open-armory" class="nav-btn" type="button">Heroes, Armory &amp; Forge</button>
+                            <button id="btn-open-daily" class="nav-btn" type="button">Daily Bounties</button>
+                            <button id="btn-open-achievements" class="nav-btn" type="button">Achievements</button>
+                            <button id="btn-menu-settings" class="nav-btn" type="button">Settings &amp; Controls</button>
+                        </div>
+
+                        <!-- Mobile-First 4-Tile Navigation Grid -->
+                        <div id="mobile-nav-grid" class="mobile-nav-grid mobile-only-nav">
+                            <button id="btn-mob-heroes" class="mob-nav-tile" type="button">
+                                <span class="tile-ico" data-ico="heroes"></span>
+                                <span class="tile-lbl">HEROES</span>
+                            </button>
+                            <button id="btn-mob-armory" class="mob-nav-tile" type="button">
+                                <span class="tile-ico" data-ico="armory"></span>
+                                <span class="tile-lbl">ARMORY</span>
+                            </button>
+                            <button id="btn-mob-missions" class="mob-nav-tile" type="button">
+                                <span class="tile-ico" data-ico="missions"></span>
+                                <span class="tile-lbl">MISSIONS</span>
+                            </button>
+                            <button id="btn-mob-more" class="mob-nav-tile" type="button">
+                                <span class="tile-ico" data-ico="more"></span>
+                                <span class="tile-lbl">MORE</span>
+                            </button>
+                        </div>
+
+                        <p class="controls-hint desktop-only-hint">
+                            Move: WASD &nbsp;&bull;&nbsp; Attack: Click &nbsp;&bull;&nbsp; Heavy: Right-Click &nbsp;&bull;&nbsp; Dodge: Shift &nbsp;&bull;&nbsp; Shadow Clone: Q (x2) &nbsp;&bull;&nbsp; Skills: 1-3 / E
+                        </p>
+                        <div class="mobile-howto-row mobile-only-howto">
+                            <button id="btn-how-to-play" class="howto-pill-btn" type="button">
+                                <span class="btn-ico" data-ico="book"></span>
+                                <span>HOW TO PLAY</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary "MORE" Mobile Menu -->
+                <div id="more-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="more-title">
+                    <div class="modal-card more-card friendly-panel">
+                        <div class="modal-header">
+                            <h2 id="more-title">More Options</h2>
+                            <button id="btn-close-more" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div class="more-grid">
+                            <button id="btn-more-achievements" class="more-tile-btn" type="button">
+                                <span class="tile-ico" data-ico="trophy"></span>
+                                <div>
+                                    <div class="more-tile-title">Achievements</div>
+                                    <div class="more-tile-sub">Track milestones &amp; coin rewards</div>
+                                </div>
+                            </button>
+                            <button id="btn-more-controls" class="more-tile-btn" type="button">
+                                <span class="tile-ico" data-ico="controls"></span>
+                                <div>
+                                    <div class="more-tile-title">Controls &amp; Mobile</div>
+                                    <div class="more-tile-sub">Joystick, button layout &amp; auto-attack</div>
+                                </div>
+                            </button>
+                            <button id="btn-more-stats" class="more-tile-btn" type="button">
+                                <span class="tile-ico" data-ico="stats"></span>
+                                <div>
+                                    <div class="more-tile-title">Statistics</div>
+                                    <div class="more-tile-sub">Best wave, score, kills &amp; records</div>
+                                </div>
+                            </button>
+                            <button id="btn-more-settings" class="more-tile-btn" type="button">
+                                <span class="tile-ico" data-ico="settings"></span>
+                                <div>
+                                    <div class="more-tile-title">Settings</div>
+                                    <div class="more-tile-sub">Graphics quality, music &amp; sound levels</div>
+                                </div>
+                            </button>
+                        </div>
+                        <div style="margin-top:12px;">
+                            <button id="btn-more-howto" class="secondary-btn" style="width:100%;" type="button">How to Play (Touch Guide)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Statistics Modal -->
+                <div id="stats-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+                    <div class="modal-card friendly-panel">
+                        <div class="modal-header">
+                            <h2 id="stats-title">Player Statistics</h2>
+                            <button id="btn-close-stats" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div id="stats-modal-body" class="card-grid stats-card-grid"></div>
+                    </div>
+                </div>
+
+                <!-- How to Play Visual Mobile Tutorial Modal -->
+                <div id="howto-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+                    <div class="modal-card wide-modal friendly-panel">
+                        <div class="modal-header">
+                            <h2 id="howto-title">How to Play</h2>
+                            <button id="btn-close-howto" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div class="howto-grid">
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="joystick"></div>
+                                <div class="howto-name">Move Anywhere</div>
+                                <div class="howto-desc">Drag the glowing left circle to run and dodge enemies in 360&deg;.</div>
+                            </div>
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="blade"></div>
+                                <div class="howto-name">Slash Combos</div>
+                                <div class="howto-desc">Tap or hold Attack! Drag slightly while holding to aim your swings.</div>
+                            </div>
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="twins"></div>
+                                <div class="howto-name">Shadow Clones</div>
+                                <div class="howto-desc">Tap Clone to record 4 seconds of moves, then tap again to summon your shadow!</div>
+                            </div>
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="hammer"></div>
+                                <div class="howto-name">Heavy &amp; Dash</div>
+                                <div class="howto-desc">Use Heavy to smash shields and Dash to dart safely out of danger.</div>
+                            </div>
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="ult"></div>
+                                <div class="howto-name">Skills &amp; Ultimate</div>
+                                <div class="howto-desc">Cast shadow magic with Skill, Transform at ready, and unleash Ult at 100%!</div>
+                            </div>
+                            <div class="howto-card">
+                                <div class="howto-ico" data-ico="secret"></div>
+                                <div class="howto-name">Secret Rooms &amp; Bosses</div>
+                                <div class="howto-desc">Slash glowing wall runes to find hidden treasure and beat every 5th-wave boss!</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <button id="btn-howto-done" class="primary-btn" style="width:100%;" type="button">GOT IT!</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pause Modal -->
+                <div id="pause-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+                    <div class="modal-card pause-card friendly-panel">
+                        <h2 id="pause-title" class="pause-title">GAME PAUSED</h2>
+                        <div id="pause-run-summary" class="pause-summary">Wave 1 &bull; Kills: 0 &bull; Weapon: Shadow Katana</div>
+                        <div class="pause-settings-row desktop-only-pause-quick">
+                            <button id="btn-pause-quality" class="nav-btn" type="button">Quality: Auto</button>
+                            <button id="btn-pause-sound" class="nav-btn" type="button">Sound: On</button>
+                            <button id="btn-pause-touch" class="nav-btn" type="button">Touch: Auto</button>
+                        </div>
+                        <div class="pause-actions">
+                            <button id="btn-resume" class="primary-btn pause-btn-icon" type="button"><span class="btn-ico" data-ico="play"></span>RESUME</button>
+                            <button id="btn-pause-restart" class="secondary-btn pause-btn-icon" type="button"><span class="btn-ico" data-ico="restart"></span>RESTART RUN</button>
+                            <button id="btn-pause-controls" class="secondary-btn pause-btn-icon" type="button"><span class="btn-ico" data-ico="settings"></span>SETTINGS &amp; CONTROLS</button>
+                            <button id="btn-pause-menu" class="secondary-btn pause-btn-icon" type="button"><span class="btn-ico" data-ico="home"></span>MAIN MENU</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="gameover-screen" class="screen-overlay hidden">
+                    <div class="menu-card gameover-card friendly-panel">
+                        <h2 class="gameover-title">FALLEN IN THE DUNGEON</h2>
+                        <div id="gameover-stats" class="stats-grid"></div>
+                        <div id="revive-options" class="revive-row hidden">
+                            <button id="btn-revive-shards" class="nav-btn revive-shard-btn" type="button">Revive (30 Coins)</button>
+                        </div>
+                        <div class="gameover-actions">
+                            <button id="btn-retry" class="primary-btn" type="button">PLAY AGAIN</button>
+                            <button id="btn-main-menu" class="secondary-btn" type="button">MAIN MENU</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wave Upgrade Draft Modal (Blessings Redesign) -->
+                <div id="upgrade-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+                    <div class="modal-card upgrade-modal-card friendly-panel">
+                        <div class="upgrade-header">
+                            <div class="menu-badge blessing-badge">POWER UPGRADE</div>
+                            <h2 id="upgrade-title">CHOOSE YOUR POWER!</h2>
+                            <p class="upgrade-sub">Pick one magical power to strengthen your hero!</p>
+                        </div>
+                        <div id="upgrade-cards" class="upgrade-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Heroes & Armory Modal (Tabbed Progression Codex) -->
+                <div id="armory-modal" class="modal hidden" role="dialog" aria-modal="true">
+                    <div class="modal-card wide-modal">
+                        <div class="modal-header">
+                            <div>
+                                <h2 id="armory-modal-title">Shadow Sanctum &amp; Armory</h2>
+                                <div id="armory-wallet" class="wallet-strip"></div>
+                            </div>
+                            <button id="btn-close-armory" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div id="armory-tabs" class="modal-tabs" role="tablist">
+                            <button class="tab-btn active" data-tab="heroes" type="button">Heroes</button>
+                            <button class="tab-btn" data-tab="builds" type="button">Builds &amp; Mode</button>
+                            <button class="tab-btn" data-tab="skins" type="button">Skins (10)</button>
+                            <button class="tab-btn" data-tab="weapons" type="button">Weapons (16)</button>
+                            <button class="tab-btn" data-tab="abilities" type="button">Abilities (12)</button>
+                            <button class="tab-btn" data-tab="transforms" type="button">Forms (4)</button>
+                            <button class="tab-btn" data-tab="clones" type="button">Clones</button>
+                            <button class="tab-btn" data-tab="forge" type="button">Shadow Forge</button>
+                        </div>
+                        <div id="armory-tab-content" class="tab-content-scroll">
+                            <div id="armory-characters" class="card-grid"></div>
+                            <div id="armory-weapons" class="card-grid hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Quests / Missions Modal (Dashboard Redesign) -->
+                <div id="daily-modal" class="modal hidden" role="dialog" aria-modal="true">
+                    <div class="modal-card wide-modal friendly-panel">
+                        <div class="modal-header">
+                            <div>
+                                <h2>DAILY QUESTS</h2>
+                                <p class="modal-subtext">Complete missions and earn awesome rewards!</p>
+                            </div>
+                            <button id="btn-close-daily" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div class="modal-tabs missions-subtabs">
+                            <button id="tab-missions-daily" class="tab-btn active" type="button">Daily Quests</button>
+                            <button id="tab-missions-ach" class="tab-btn" type="button">Achievements</button>
+                        </div>
+                        <div id="missions-daily-view">
+                            <div id="daily-streak-banner" class="streak-dashboard"></div>
+                            <div id="daily-list" class="list-stack"></div>
+                        </div>
+                        <div id="missions-ach-view" class="hidden">
+                            <div id="missions-ach-list" class="card-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Achievements Modal -->
+                <div id="achievements-modal" class="modal hidden" role="dialog" aria-modal="true">
+                    <div class="modal-card wide-modal">
+                        <div class="modal-header">
+                            <h2>Achievements</h2>
+                            <button id="btn-close-achievements" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div id="achievements-list" class="card-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Unified Settings & Controls Modal -->
+                <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+                    <div class="modal-card wide-modal friendly-panel">
+                        <div class="modal-header">
+                            <h2 id="help-title">Settings</h2>
+                            <button id="btn-close-help" class="hud-btn close-lg-btn" type="button">Close</button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="settings-unified-panel" class="mobile-settings-grid"></div>
+
+                            <details class="settings-advanced-drawer">
+                                <summary class="drawer-summary">Advanced Touch Fine-Tuning &amp; Desktop Keys</summary>
+                                <div id="mobile-settings-panel" class="mobile-settings-grid" style="margin-top:10px;"></div>
+                                <div class="modal-section-title">Desktop Custom Keybinds (Click, then press key)</div>
+                                <div id="keybinds-grid" class="keybinds-grid"></div>
+                                <div style="margin-top:10px;text-align:right;">
+                                    <button id="btn-reset-keybinds" class="hud-btn" type="button">Reset Default Keys</button>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
